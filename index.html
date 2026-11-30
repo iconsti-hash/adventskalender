@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Für LeGorsch</title>
+<meta name="theme-color" content="#0b1530">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LeGorsch">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TEXTE ZUM ÄNDERN → weiter unten im <script> bei "INHALT"
+   ============================================================ */
+:root{
+  --night-1:#0b1530;
+  --night-2:#16264d;
+  --night-3:#243a6b;
+  --frost:rgba(255,255,255,.08);
+  --frost-line:rgba(255,255,255,.18);
+  --snow:#f4f7ff;
+  --muted:#a9b6d6;
+  --gold:#f3cf7a;
+  --gold-soft:rgba(243,207,122,.35);
+  --card:#fbfaf6;
+  --ink:#1b2440;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--night-1)}
+html,body{min-height:100%}
+body{
+  background:var(--night-1);
+  background:radial-gradient(120% 80% at 50% 0%, var(--night-3) 0%, var(--night-2) 40%, var(--night-1) 100%) fixed;
+  color:var(--snow);
+  font-family:"DM Sans",system-ui,sans-serif;
+  overflow-x:hidden;
+}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{
+  position:relative;z-index:1;
+  max-width:560px;margin:0 auto;
+  padding:calc(env(safe-area-inset-top) + 40px) 16px calc(env(safe-area-inset-bottom) + 40px);
+}
+header{text-align:center;margin-bottom:28px}
+.kicker{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+h1{
+  font-family:"Fraunces",Georgia,serif;font-weight:400;
+  font-size:clamp(40px,12vw,58px);line-height:1.05;margin:10px 0 8px;
+}
+h1 em{font-style:italic;color:var(--gold)}
+.sub{color:var(--muted);font-size:15px}
+.status{
+  margin:22px auto 0;display:inline-block;padding:8px 14px;border-radius:999px;
+  background:var(--frost);border:1px solid var(--frost-line);font-size:14px;
+}
+
+/* ---------- Grid & Türen ---------- */
+.grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+  perspective:900px;
+}
+@media (min-width:480px){.grid{gap:14px}}
+.cell{position:relative;aspect-ratio:1/1.12;border-radius:14px}
+
+.inside{
+  position:absolute;inset:0;border-radius:14px;
+  background:radial-gradient(circle at 50% 45%, #fff3d2 0%, var(--gold) 55%, #c9973f 100%);
+  box-shadow:inset 0 0 18px rgba(120,70,0,.35);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  color:#6b4210;font-family:"Fraunces",serif;
+}
+.inside .heart{font-size:22px;line-height:1}
+.inside .n{font-size:14px;opacity:.8}
+
+.door{
+  position:absolute;inset:0;border-radius:14px;cursor:pointer;
+  background:linear-gradient(160deg, #304a82 0%, #1c2e5a 100%);
+  border:1px solid var(--frost-line);
+  box-shadow:0 6px 16px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.12);
+  display:flex;align-items:center;justify-content:center;
+  transform-origin:left center;
+  transition:transform .9s cubic-bezier(.3,.8,.25,1), box-shadow .3s, background .3s;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  font:inherit;color:inherit;
+}
+.door .num{
+  font-family:"Fraunces",serif;font-size:clamp(24px,7vw,32px);font-weight:400;
+}
+.door .knob{
+  position:absolute;right:9px;top:50%;width:5px;height:5px;border-radius:50%;
+  background:rgba(255,255,255,.55);transform:translateY(-50%);
+}
+.cell.locked .door{cursor:default}
+.cell.locked .door .num{opacity:.6}
+.cell:not(.open) .inside{visibility:hidden}
+.cell.today .door{
+  background:linear-gradient(160deg, #5b5f7e 0%, #2a3866 100%);
+  border-color:var(--gold);
+  box-shadow:0 0 0 0 var(--gold-soft);
+  animation:pulse 2.4s ease-in-out infinite;
+}
+.cell.today .door .num{color:var(--gold)}
+@keyframes pulse{
+  0%,100%{box-shadow:0 0 0 0 var(--gold-soft)}
+  50%{box-shadow:0 0 22px 4px var(--gold-soft)}
+}
+.cell.open .door{transform:rotateY(-108deg);pointer-events:none;animation:none}
+.cell.open .inside{cursor:pointer}
+.cell.shake .door{animation:shake .45s}
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-5px) rotate(-2deg)}
+  40%{transform:translateX(5px) rotate(2deg)}
+  60%{transform:translateX(-3px)}
+  80%{transform:translateX(3px)}
+}
+
+/* ---------- Toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 28px);
+  transform:translate(-50%,20px);opacity:0;
+  background:rgba(11,21,48,.92);border:1px solid var(--frost-line);
+  padding:10px 16px;border-radius:999px;font-size:14px;z-index:20;
+  transition:all .3s;pointer-events:none;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Karte (Modal) ---------- */
+.overlay{
+  position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
+  padding:16px;background:rgba(6,12,30,.6);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  opacity:0;pointer-events:none;transition:opacity .35s;
+}
+.overlay.show{opacity:1;pointer-events:auto}
+.card{
+  position:relative;width:100%;max-width:400px;
+  background:var(--card);color:var(--ink);border-radius:22px;
+  padding:34px 26px 28px;text-align:center;
+  box-shadow:0 30px 80px rgba(0,0,0,.45);
+  transform:translateY(24px) scale(.96);transition:transform .45s cubic-bezier(.3,1.3,.5,1);
+}
+.overlay.show .card{transform:none}
+.card .day{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#8a93ad}
+.card .greet{
+  font-family:"Fraunces",serif;font-size:17px;line-height:1.5;color:#3b4566;
+  margin:16px 0 4px;padding-bottom:18px;border-bottom:1px dashed #d9dbe5;
+  white-space:pre-line;
+}
+.card .greet strong{font-weight:600;font-size:22px;display:block;margin-bottom:6px;color:var(--ink)}
+.card .lead{font-family:"Fraunces",serif;font-style:italic;color:#8a93ad;font-size:17px;margin-top:18px}
+.card .text{
+  font-family:"Fraunces",serif;font-size:clamp(24px,7vw,30px);line-height:1.25;
+  margin:8px 0 6px;
+}
+.card .flake{font-size:22px;margin-top:14px;opacity:.8}
+.card img{width:100%;border-radius:14px;margin-top:16px;display:block}
+.close{
+  position:absolute;top:10px;right:12px;width:36px;height:36px;border-radius:50%;
+  border:0;background:transparent;font-size:22px;color:#8a93ad;cursor:pointer;
+}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px;opacity:.8}
+
+@media (prefers-reduced-motion:reduce){
+  .door,.card{transition:none}
+  .cell.today .door{animation:none}
+}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<main>
+  <header>
+    <div class="kicker">Adventskalender 2026</div>
+    <h1>Für <em>LeGorsch</em></h1>
+    <p class="sub">24 Dinge, die ich an dir mag</p>
+    <div class="status" id="status"></div>
+  </header>
+  <section class="grid" id="grid" aria-label="Türchen"></section>
+  <footer>❄︎</footer>
+</main>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="card" id="card"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==========================================================
+   INHALT – hier kannst du alles ändern
+   ----------------------------------------------------------
+   Begrüßung und Sätze sind unlesbar gemacht, damit man sie im
+   Repository nicht einfach lesen kann. Zum Ändern: editor.html
+   öffnen, neuen Text eintippen, Code kopieren und hier einfügen.
+   LEAD:   steht klein über jedem Satz
+   GREETING: erscheint nur hinter Tür 1, über dem Satz
+   TEXTE:  der Satz für den jeweiligen Tag
+   BILDER: optional, z. B. { 24: "bild24.jpg" }
+   ========================================================== */
+const YEAR = 2026;
+const LEAD = "Ich mag an dir …";
+
+const GREETING = {
+  title: "JAQLAx1TKw0ADEeN7/eM0OM=",
+  text: "LQdHBxcGFw1MEgYdBhYXSAYAAwocUy4HHgICAVIWCgZMDgsKGx0GG0wxpNMAEAsNAkUGGhRTBwEPDUtPHxoXSAkMCQoAUzAJDw0CQ1IXCg1MDAQHUhINSAgMFU8fEgRGTCwEB1IYAgYCRR0YEwFDBgUGDxtSHgocTAECBhwWDkgtAREKHAcQAw0JAgEWFhFIAQwTBxMfFw0CSUcHHRUFDUwEBQoAX0MMDRYUTxcBQwwFF0cbABwXEggACk8XGg1IPwYPAgcdGQ0AC0cNFwEGARgACU8ZEg0GQm9tJ1IJFkgIAApPF1MZHUwBAgJSH1lIGgwCA1IgEwmv+kcaHBdDDQULAk8QFgsdGBYGAhdfQw8JC6TTAQAPAQ8NAk8HHQdIG6bDHR8WDQwJRTAKGxsNCQ8NExwIFgocTQ=="
+};
+
+const TEXTE = {
+   1: "CAQUHFIXFkgIDAQHUhWg1B5FAQ4BB0MJAAkCHFIRBg8JDBQbFwENSAcECQEBB00=",
+   2: "CAAOAVIgFxoNDQsKHF0=",
+   3: "GwAJAVIXFkgBDBNPHxoRSK/zFBsXARENBQYPBgEQC0gFC0cCFxoNDQFFIwYTHwYDGEUUHwAaAAAfEUk=",
+   4: "CAAOARdTJgUcBBMHGxZN",
+   5: "CAAOARdTLh0eCAIDXA==",
+   6: "CAAOARcdQzsYHAsKXA==",
+   7: "CAQUHFIXFkgKptsdUhIPBAkWRwsTHQgKDRdHHBcaDUgHBAkBAQdDHQIBRwsbEAtIr9kFCgBTKAQJDAkGFRgGARgACU8UAQYdHxFJ",
+   8: "CAAOAVIDEQ0YER4WC1MFCQ8AS08dHgRG",
+   9: "CAAOARdTKAcPDQyszh0QHAlJRxkdAUMJAAkCAlIEBgYCRQMaUhcKCwRFDgJSNAYfr9kVFQAWBAkARREKABQRDQUDFBtc",
+  10: "CAQUHFIXFkgJDAkKUiAAAAAEAQQTAxNIDgwUG1w=",
+  11: "CAQUHFIXFkgBDAQHUgUMGkwBAgJSNgoGHwYPAxMVBgZMFhMdFxoAAAkJFBtc",
+  12: "CAQUHFIXFkgfCkcJBx0NEUwHDhwGXQ==",
+  13: "CAQUHFIXFkgaABUcBxALGxhJRwIbEAtIBQtHCxcaDQ0eRSUaFhZDEhlFBQoBB6DMGQcCAVw=",
+  14: "CAAOARdTEA0UEAYDUhAWGgUKFAYGCk0=",
+  15: "CAAOAVIEAhoBABRPOhYGDQkXHUE=",
+  16: "CAAOAVIADgkeEUoOAQBDCh4EDgFc",
+  17: "CAQUHFIXFkgfCkcKHAcQGA0LCRtSEQobGEs=",
+  18: "CAAOARdTBgUDEQ4AHBIPDUwsCRsXHw8BCwAJFVw=",
+  19: "CAAOARcdQxsJHR5PMBwHDBUcHkE=",
+  20: "CAAOARdTMBgFAAscBxALHEI=",
+  21: "CAAOAVIGDQMDCBcDGwkKDR4RAhxeUxARARUGGxoaEAsEABRPMwYFHB4AEwocUwENBUUBHRceBw0CRSoKHAAAAAkLSQ==",
+  22: "CAAOARdTMQ0FFgIDBwAXRg==",
+  23: "CAQUHFIXFkg/FQgdBlMOCQsWE0E=",
+  24: "GwAJAVIXFkgIEEccFx8BGxhFBQYBB01IjvjDgMr8"
+};
+
+const BILDER = {
+  // 24: "bild24.jpg"
+};
+
+/* Reihenfolge der Türen im Raster (gemischt wie ein echter Kalender) */
+const ORDER = [7,15,1,20, 12,3,22,9, 18,24,5,14, 2,11,17,6, 21,8,13,23, 4,19,10,16];
+
+/* ==========================================================
+   Ab hier Technik – muss man nicht anfassen
+   ========================================================== */
+const KEY = "legorsch";
+function dec(s){
+  try{
+    const bin = atob(s); const bytes = new Uint8Array(bin.length);
+    for (let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i) ^ KEY.charCodeAt(i % KEY.length);
+    return new TextDecoder().decode(bytes);
+  }catch(e){ return s; }
+}
+const params = new URLSearchParams(location.search);
+const STORE = "legorsch-advent-" + YEAR;
+
+// Testmodus: ?tag=5 tut so, als wäre heute der 5. Dezember
+function currentDay(){
+  if (params.has("tag")) return Math.max(0, Math.min(24, parseInt(params.get("tag"),10) || 0));
+  const now = new Date();
+  if (now.getFullYear() < YEAR || (now.getFullYear() === YEAR && now.getMonth() < 11)) return 0;
+  if (now.getFullYear() > YEAR) return 25;
+  return Math.min(now.getDate(), 25);
+}
+const today = currentDay();
+
+function loadOpened(){
+  try { return new Set(JSON.parse(localStorage.getItem(STORE) || "[]")); } catch(e){ return new Set(); }
+}
+function saveOpened(set){
+  try { localStorage.setItem(STORE, JSON.stringify([...set])); } catch(e){}
+}
+if (params.has("reset")) { try { localStorage.removeItem(STORE); } catch(e){} }
+const opened = loadOpened();
+
+const isUnlocked = d => d <= today;
+// Vergangene Tage sind immer offen; der heutige erst nach dem Antippen
+const isOpen = d => d < today || (d === today && opened.has(d)) || (today > 24);
+
+const grid = document.getElementById("grid");
+const overlay = document.getElementById("overlay");
+const card = document.getElementById("card");
+const toast = document.getElementById("toast");
+const statusEl = document.getElementById("status");
+
+function render(){
+  grid.innerHTML = "";
+  ORDER.forEach(d => {
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    cell.dataset.day = d;
+    if (!isUnlocked(d)) cell.classList.add("locked");
+    if (d === today && !isOpen(d)) cell.classList.add("today");
+    if (isOpen(d)) cell.classList.add("open");
+    cell.innerHTML = `
+      <div class="inside" role="button" aria-label="Türchen ${d} ansehen">
+        <span class="heart">♥</span><span class="n">${d}</span>
+      </div>
+      <button class="door" aria-label="Türchen ${d}">
+        <span class="num">${d}</span><span class="knob"></span>
+      </button>`;
+    cell.querySelector(".door").addEventListener("click", () => tapDoor(cell, d));
+    cell.querySelector(".inside").addEventListener("click", () => showCard(d));
+    grid.appendChild(cell);
+  });
+
+  if (today === 0) statusEl.textContent = "Ab 1. Dezember geht's los ✨";
+  else if (today > 24) statusEl.textContent = "Frohe Weihnachten, Heli 🎄";
+  else if (today === 24) statusEl.textContent = "Heute ist das letzte Türchen 🎄";
+  else if (isOpen(today)) statusEl.textContent = "Morgen wartet das nächste Türchen 🌙";
+  else statusEl.textContent = `Türchen ${today} wartet auf dich ✨`;
+}
+
+function tapDoor(cell, d){
+  if (!isUnlocked(d)) {
+    const diff = d - Math.max(today, 0);
+    let msg;
+    if (today === 0) msg = d === 1 ? "Erst ab 1. Dezember 🤫" : `Erst am ${d}. Dezember 🤫`;
+    else if (diff === 1) msg = "Morgen früh ✨";
+    else msg = `Noch ${diff} Mal schlafen 🌙`;
+    cell.classList.remove("shake"); void cell.offsetWidth; cell.classList.add("shake");
+    showToast(msg);
+    return;
+  }
+  opened.add(d); saveOpened(opened);
+  cell.classList.remove("today");
+  cell.classList.add("open");
+  statusEl.textContent = d === 24 ? "Frohe Weihnachten, Heli 🎄" : "Morgen wartet das nächste Türchen 🌙";
+  setTimeout(() => showCard(d), 650);
+}
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function showCard(d){
+  const greet = d === 1 ? `<div class="greet"><strong>${esc(dec(GREETING.title))}</strong>${esc(dec(GREETING.text))}</div>` : "";
+  const img = BILDER[d] ? `<img src="${esc(BILDER[d])}" alt="">` : "";
+  card.innerHTML = `
+    <button class="close" aria-label="Schließen">×</button>
+    <div class="day">${d}. Dezember</div>
+    ${greet}
+    <div class="lead">${esc(LEAD)}</div>
+    <div class="text">… ${esc(dec(TEXTE[d] || ""))}</div>
+    ${img}
+    <div class="flake">❄︎</div>`;
+  card.querySelector(".close").addEventListener("click", hideCard);
+  overlay.classList.add("show");
+}
+function hideCard(){ overlay.classList.remove("show"); }
+overlay.addEventListener("click", e => { if (e.target === overlay) hideCard(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") hideCard(); });
+
+let toastTimer;
+function showToast(msg){
+  toast.textContent = msg; toast.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+}
+
+render();
+
+/* ---------- Schnee ---------- */
+(function snow(){
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const c = document.getElementById("snow"), ctx = c.getContext("2d");
+  let w, h, flakes = [];
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function size(){
+    w = innerWidth; h = innerHeight;
+    c.width = w * dpr; c.height = h * dpr; c.style.width = w + "px"; c.style.height = h + "px";
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  size(); addEventListener("resize", size);
+  const count = Math.round(Math.min(90, w / 6));
+  for (let i = 0; i < count; i++) flakes.push({
+    x: Math.random()*w, y: Math.random()*h, r: Math.random()*2.2+0.6,
+    s: Math.random()*0.5+0.25, drift: Math.random()*Math.PI*2, o: Math.random()*0.5+0.35
+  });
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    for (const f of flakes){
+      if (!reduce){
+        f.y += f.s; f.drift += 0.01; f.x += Math.sin(f.drift)*0.3;
+        if (f.y > h + 5){ f.y = -5; f.x = Math.random()*w; }
+      }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(255,255,255,${f.o})`; ctx.fill();
+    }
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+</body>
+</html>
