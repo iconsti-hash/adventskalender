@@ -181,6 +181,7 @@ h1 em{font-style:italic;color:var(--gold)}
   display:flex;align-items:center;justify-content:center;color:#a9b6d6;font-size:14px}
 .bonus-stage.has-video,.bonus-stage.has-video .bonus-inside{min-height:0}
 .bonus-inside video{display:block;width:100%;max-height:60dvh;background:#000}
+.card .outro{font-family:"Fraunces",serif;font-style:italic;font-size:clamp(17px,5.2vw,22px);color:#b0852f;margin-top:18px}
 .card .flake{font-size:22px;margin-top:14px;opacity:.8}
 .card img{width:100%;border-radius:14px;margin-top:16px;display:block}
 .close{
@@ -258,6 +259,11 @@ const TEXTE = {
   22: "CAAOARdTMQ0FFgIDBwAXRg==",
   23: "CAQUHFIXFkg/FQgdBlMOCQsWE0E=",
   24: "GwAJAVIXFkgIEEccFx8BGxhFBQYBB01IjvjDgMr8"
+};
+
+/* Zusatzzeile unter dem Satz (unlesbar gemacht, siehe editor.html) */
+const NACHSATZ = {
+  24: "KhcIBxdTNA0FDQkOERsXDQJJRwILUy8HGgBHn+395w=="
 };
 
 const BILDER = {
@@ -393,6 +399,7 @@ function showCard(d){
     ${greet}
     <div class="lead">${esc(LEAD)}</div>
     <div class="text">… ${esc(dec(TEXTE[d] || ""))}</div>
+    ${NACHSATZ[d] ? `<div class="outro">${esc(dec(NACHSATZ[d]))}</div>` : ""}
     ${img}
     ${bonusHtml(d)}
     <div class="flake">❄︎</div>`;
