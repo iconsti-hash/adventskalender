@@ -159,6 +159,26 @@ h1 em{font-style:italic;color:var(--gold)}
   font-family:"Fraunces",serif;font-size:clamp(24px,7vw,30px);line-height:1.25;
   margin:8px 0 6px;
 }
+.card{max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.bonus{margin-top:20px;padding-top:18px;border-top:1px dashed #d9dbe5}
+.bonus-note{font-size:15px;color:#3b4566;margin-bottom:14px}
+.bonus-stage{position:relative;perspective:900px;border-radius:16px;min-height:130px}
+.bonus-door{
+  position:absolute;inset:0;z-index:2;width:100%;border:0;border-radius:16px;cursor:pointer;
+  background:linear-gradient(160deg,#304a82,#1c2e5a);color:#f4f7ff;
+  box-shadow:0 10px 24px rgba(11,21,48,.35), inset 0 0 0 1px rgba(243,207,122,.6);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px;
+  font:inherit;transform-origin:left center;
+  transition:transform 1s cubic-bezier(.3,.8,.25,1), opacity .4s .6s;
+  animation:pulse 2.4s ease-in-out infinite;
+}
+.bonus-door .t{font-family:"Fraunces",serif;font-size:19px;line-height:1.3}
+.bonus-door .h{font-size:13px;color:var(--gold);letter-spacing:.08em}
+.bonus-door .gift{font-size:28px;line-height:1}
+.bonus-stage.open .bonus-door{transform:rotateY(-105deg);opacity:0;pointer-events:none;animation:none}
+.bonus-inside{border-radius:16px;overflow:hidden;background:#0b1530;min-height:130px;
+  display:flex;align-items:center;justify-content:center;color:#a9b6d6;font-size:14px}
+.bonus-inside video{display:block;width:100%;max-height:60dvh;background:#000}
 .card .flake{font-size:22px;margin-top:14px;opacity:.8}
 .card img{width:100%;border-radius:14px;margin-top:16px;display:block}
 .close{
@@ -242,6 +262,18 @@ const BILDER = {
   // 24: "bild24.jpg"
 };
 
+/* Bonus-Türchen innerhalb einer Karte (Texte ebenfalls unlesbar, siehe editor.html)
+   note:   Hinweis über dem Bonus-Türchen
+   teaser: steht auf dem Bonus-Türchen
+   video:  Videodatei (unlesbar gemacht, .bin) */
+const BONUS = {
+  6: {
+    note:   "nPrp6lI3AkgEABIbF1MtAQcKCw4HAEMBHxFLTxsAF0gCCgQHUhYKBkwnCAEHAEMeCRcUGxcQCBxC",
+    teaser: "JQYPTxoSAUgCBBOszgEPAQ8NRwEdEAtIGwQUQ1IEAhtMDAQHUhINSAgMFU8fEgRIjuXB",
+    video:  "nikolaus.bin"
+  }
+};
+
 /* Reihenfolge der Türen im Raster (gemischt wie ein echter Kalender) */
 const ORDER = [7,15,1,20, 12,3,22,9, 18,24,5,14, 2,11,17,6, 21,8,13,23, 4,19,10,16];
 
@@ -255,6 +287,18 @@ function dec(s){
     for (let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i) ^ KEY.charCodeAt(i % KEY.length);
     return new TextDecoder().decode(bytes);
   }catch(e){ return s; }
+}
+const videoCache = {};
+function loadVideo(file){
+  if (!videoCache[file]) videoCache[file] = fetch(file).then(r => {
+    if (!r.ok) throw new Error(r.status);
+    return r.arrayBuffer();
+  }).then(buf => {
+    const b = new Uint8Array(buf);
+    for (let i=0;i<b.length;i++) b[i] ^= KEY.charCodeAt(i % KEY.length);
+    return URL.createObjectURL(new Blob([b], {type:"video/mp4"}));
+  }).catch(e => { delete videoCache[file]; throw e; });
+  return videoCache[file];
 }
 const params = new URLSearchParams(location.search);
 const STORE = "legorsch-advent-" + YEAR;
@@ -346,11 +390,53 @@ function showCard(d){
     <div class="lead">${esc(LEAD)}</div>
     <div class="text">… ${esc(dec(TEXTE[d] || ""))}</div>
     ${img}
+    ${bonusHtml(d)}
     <div class="flake">❄︎</div>`;
   card.querySelector(".close").addEventListener("click", hideCard);
+  card.scrollTop = 0;
   overlay.classList.add("show");
+  if (BONUS[d]) setupBonus(d);
 }
-function hideCard(){ overlay.classList.remove("show"); }
+
+function bonusHtml(d){
+  const b = BONUS[d]; if (!b) return "";
+  return `<div class="bonus">
+    <div class="bonus-note">${esc(dec(b.note))}</div>
+    <div class="bonus-stage">
+      <button class="bonus-door" aria-label="Bonus öffnen">
+        <span class="gift">🎁</span>
+        <span class="t">${esc(dec(b.teaser))}</span>
+        <span class="h">Antippen</span>
+      </button>
+      <div class="bonus-inside"><span class="msg">Einen Moment …</span></div>
+    </div>
+  </div>`;
+}
+
+function setupBonus(d){
+  const b = BONUS[d];
+  const stage = card.querySelector(".bonus-stage");
+  const inside = card.querySelector(".bonus-inside");
+  const video = document.createElement("video");
+  video.playsInline = true; video.setAttribute("playsinline", ""); video.controls = true; video.preload = "auto";
+  let ready = false;
+  // schon beim Öffnen der Karte laden, damit es beim Antippen sofort startet
+  loadVideo(b.video).then(url => { video.src = url; ready = true; }).catch(() => {});
+  stage.querySelector(".bonus-door").addEventListener("click", () => {
+    stage.classList.add("open");
+    if (ready) { inside.innerHTML = ""; inside.appendChild(video); video.play().catch(() => {}); }
+    else {
+      loadVideo(b.video).then(url => {
+        video.src = url; inside.innerHTML = ""; inside.appendChild(video);
+        video.play().catch(() => {}); // falls blockiert: Play-Knopf ist sichtbar
+      }).catch(() => { inside.querySelector(".msg").textContent = "Video konnte nicht geladen werden – bitte Internet prüfen und nochmal öffnen."; });
+    }
+  });
+}
+function hideCard(){
+  overlay.classList.remove("show");
+  card.querySelectorAll("video").forEach(v => v.pause());
+}
 overlay.addEventListener("click", e => { if (e.target === overlay) hideCard(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") hideCard(); });
 
