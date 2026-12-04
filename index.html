@@ -261,7 +261,7 @@ const TEXTE = {
 };
 
 const BILDER = {
-  // 24: "bild24.jpg"
+  9: "bild9.bin"   // unlesbar gemachtes Foto, erscheint direkt unter dem Satz
 };
 
 /* Bonus-Türchen innerhalb einer Karte (Texte ebenfalls unlesbar, siehe editor.html)
@@ -291,14 +291,14 @@ function dec(s){
   }catch(e){ return s; }
 }
 const videoCache = {};
-function loadVideo(file){
+function loadVideo(file, type = "video/mp4"){
   if (!videoCache[file]) videoCache[file] = fetch(file).then(r => {
     if (!r.ok) throw new Error(r.status);
     return r.arrayBuffer();
   }).then(buf => {
     const b = new Uint8Array(buf);
     for (let i=0;i<b.length;i++) b[i] ^= KEY.charCodeAt(i % KEY.length);
-    return URL.createObjectURL(new Blob([b], {type:"video/mp4"}));
+    return URL.createObjectURL(new Blob([b], {type}));
   }).catch(e => { delete videoCache[file]; throw e; });
   return videoCache[file];
 }
@@ -384,7 +384,7 @@ function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt
 
 function showCard(d){
   const greet = d === 1 ? `<div class="greet"><strong>${esc(dec(GREETING.title))}</strong>${esc(dec(GREETING.text))}</div>` : "";
-  const img = BILDER[d] ? `<img src="${esc(BILDER[d])}" alt="">` : "";
+  const img = BILDER[d] ? `<img class="photo" alt="" style="opacity:0;transition:opacity .4s">` : "";
   card.innerHTML = `
     <button class="close" aria-label="Schließen">×</button>
     <div class="day">${d}. Dezember</div>
@@ -398,6 +398,11 @@ function showCard(d){
   card.scrollTop = 0;
   overlay.classList.add("show");
   if (BONUS[d]) setupBonus(d);
+  if (BILDER[d]) {
+    const el = card.querySelector(".photo");
+    loadVideo(BILDER[d], "image/jpeg").then(url => { el.onload = () => el.style.opacity = 1; el.src = url; })
+      .catch(() => el.remove());
+  }
 }
 
 function bonusHtml(d){
